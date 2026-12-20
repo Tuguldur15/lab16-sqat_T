@@ -1,44 +1,44 @@
-# Лаб 16 — Тест дизайны хүснэгт (Хэсэг 1)
+# Lab 16 — Test Design (EP + BVA)
 
-Тест БИЧИХЭЭС ӨМНӨ энэ хүснэгтийг бөглө. Спецификаци — TicketPricing.java-гийн Javadoc.
+Спецификацийн үндсэн эх сурвалж: `TicketPricing` Javadoc. Код дотор зөрүү байж болзошгүй тул эхлээд хүлээгдэх утгыг гараар тооцож оруулав.
 
-## 1. Equivalence partitioning — ангиуд
+## 1. basePrice(age) — Equivalence Partitioning
+- E1: age < 0 -> IllegalArgumentException (хүчингүй доод)
+- E2: age > 120 -> IllegalArgumentException (хүчингүй дээд)
+- E3: 0..5 -> 0 (багачууд)
+- E4: 6..17 -> 5000 (хүүхэд)
+- E5: 18..64 -> 10000 (том хүн)
+- E6: 65..120 -> 4000 (ахмад)
 
-basePrice(age)-ийн оролтын огторгуйг ангиудад хуваа (эхний хоёрыг жишээ болгож бөглөв):
+## 2. finalPrice(age, weekend, groupSize) — Equivalence Partitioning
+- F1: groupSize < 1 -> IllegalArgumentException
+- F2: weekend=false, groupSize 1..9 -> basePrice(age)
+- F3: weekend=true, groupSize 1..9 -> (int)(basePrice * 1.2)
+- F4: weekend=false, groupSize >= 10 -> (int)(basePrice * 0.85)
+- F5: weekend=true, groupSize >= 10 -> 20% нэмээд дараа нь 15% хасна (int)
 
-| № | Анги | Муж | Хүлээгдэх үр дүн |
-|---|------|-----|------------------|
-| E1 | Хүчингүй доод | age < 0 | IllegalArgumentException |
-| E2 | Багачууд | 0 <= age <= 5 | 0 |
-| E3 | ... | ... | ... |
-| E4 | ... | ... | ... |
-| E5 | ... | ... | ... |
-| E6 | ... | ... | ... |
+Тооцооны жишээ (age=18, base=10000):
+- weekend=true, groupSize=10: 10000 * 1.2 = 12000 -> 12000 * 0.85 = 10200
 
-finalPrice-ийн нэмэлт хэмжигдэхүүнүүд (weekend, groupSize) мөн адил:
+## 3. BVA (зааг утгууд)
+- age зааг: (-1, 0), (5, 6), (17, 18), (64, 65), (120, 121)
+- groupSize зааг: (0, 1), (9, 10)
 
-| № | Анги | Муж/утга | Хүлээгдэх нөлөө |
-|---|------|----------|-----------------|
-| F1 | ... | ... | ... |
-
-## 2. Boundary value analysis — зааг утгууд
-
-Анги бүрийн ЗААГ ба түүний хоёр талын утгуудыг жагсаа (жишээ: E1/E2-ийн зааг = -1, 0):
-
-| Зааг | Тестлэх утгууд | Яагаад |
-|------|----------------|--------|
-| -1 / 0 | -1, 0 | Хүчингүй/багачуудын зааг |
-| ... | ... | ... |
-
-## 3. Тестийн төлөвлөгөө
-
-Мөр бүр нэг JUnit тест болно:
-
-| ID | Дуудлага | Хүлээгдэх үр дүн | EP/BVA эх |
-|----|----------|------------------|-----------|
-| T1 | basePrice(-1) | IllegalArgumentException | E1 |
-| T2 | basePrice(0) | 0 | E2 зааг |
-| ... | ... | ... | ... |
-
-АНХААР: хүлээгдэх үр дүнг СПЕЦИФИКАЦИАС тооц — кодоос БИШ!
-Код спецификациас зөрвөл тест улаан гарна — энэ бол алдаа олдлоо гэсэн үг (Лаб 14-ийн сургамж).
+## 4. Test Plan
+| Дуудлага | Хүлээгдэх үр дүн | Эх |
+|---|---|---|
+| basePrice(-1) | IllegalArgumentException | E1, BVA |
+| basePrice(0) | 0 | E3, BVA |
+| basePrice(5) | 0 | E3, BVA |
+| basePrice(6) | 5000 | E4, BVA |
+| basePrice(17) | 5000 | E4, BVA |
+| basePrice(18) | 10000 | E5, BVA |
+| basePrice(64) | 10000 | E5, BVA |
+| basePrice(65) | 4000 | E6, BVA |
+| basePrice(120) | 4000 | E6, BVA |
+| basePrice(121) | IllegalArgumentException | E2, BVA |
+| finalPrice(18, false, 0) | IllegalArgumentException | F1, BVA |
+| finalPrice(18, false, 1) | 10000 | F2, BVA |
+| finalPrice(18, true, 9) | 12000 | F3, BVA |
+| finalPrice(18, false, 10) | 8500 | F4, BVA |
+| finalPrice(18, true, 10) | 10200 | F5, BVA |
